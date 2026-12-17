@@ -1,0 +1,41 @@
+# docs.flect.cloud — served by an infra-run Nomad job, not a broker page.
+# Same headers the broker gives a page (packages/broker/src/page/serve.ts).
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+(docs_headers) {
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+	import docs_headers
+
+	# Liveness for the Nomad check; says nothing about the content.
+	respond /healthz 200
+
+	# Astro's hashed assets never change under the same name.
+	header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+
+	file_server
+
+	handle_errors {
+		import docs_headers
+		@notFound {
+			expression {err.status_code} == 404
+			file /404.html
+		}
+		handle @notFound {
+			rewrite * /404.html
+			file_server
+		}
+	}
+}
