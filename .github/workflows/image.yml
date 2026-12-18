@@ -36,6 +36,8 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" \
             -e MODE=build -e PAGE_ID=flect-docs -e BUILD_ID="$GITHUB_RUN_ID" \
             -e REPO_URL="https://github.com/$GITHUB_REPOSITORY" -e PAGE_REF="$GITHUB_SHA" \
+            -e PAGE_TEMPLATE=docs -e PAGE_TITLE=Flect \
+            -e PAGE_GITHUB="https://github.com/$GITHUB_REPOSITORY" \
             -e NOMAD_ALLOC_DIR=/work/alloc -e DIST_DIR=/work/site -e HOME=/tmp \
             -v "$PWD/build:/work" \
             ghcr.io/getflect/flect-page-builder:0.2.5
